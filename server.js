@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.NEXUS_DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'nexus.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
-const empty = () => ({ users: [], sessions: [], servers: [], messages: [], friends: [] });
+const empty = () => ({ users: [], sessions: [], servers: [], messages: [], friends: [], calls: [], callSignals: [] });
 let db;
 try { db = { ...empty(), ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch { db = empty(); }
 function save() { const tmp = DB_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(db)); fs.renameSync(tmp, DB_FILE); }
@@ -52,6 +52,31 @@ async function route(req,res) {
   if(req.method==='POST' && url.pathname==='/api/messages') {
     const b=await readBody(req); const s=db.servers.find(x=>x.members.includes(u.id)&&x.channels.some(c=>c.id===b.channelId)); if(!s) return send(res,404,{error:'Канал не найден'}); const text=clean(b.text,1500); if(!text) return send(res,400,{error:'Пустое сообщение'}); const m={id:id(),channelId:b.channelId,userId:u.id,username:u.username,text,createdAt:Date.now()}; db.messages.push(m); if(db.messages.length>5000) db.messages=db.messages.slice(-5000); save(); return send(res,200,{message:m});
   }
+
+  if(req.method==='POST' && url.pathname==='/api/calls') {
+    const b=await readBody(req); const target=db.users.find(x=>x.id===String(b.to||'')); const isFriend=target&&db.friends.some(f=>(f.a===u.id&&f.b===target.id)||(f.a===target.id&&f.b===u.id));
+    if(!isFriend) return send(res,404,{error:'Можно звонить только друзьям'});
+    if(!['audio','video'].includes(b.mode)) return send(res,400,{error:'Неверный тип звонка'});
+    const c={id:id(),from:u.id,fromName:u.username,to:target.id,toName:target.username,mode:b.mode,status:'ringing',createdAt:Date.now()};
+    db.calls.push(c); db.calls=db.calls.filter(x=>Date.now()-x.createdAt<86400000); save(); return send(res,200,{call:{id:c.id}});
+  }
+  if(req.method==='GET' && url.pathname==='/api/calls/poll') {
+    const after=Number(url.searchParams.get('after')||0);
+    const calls=db.calls.filter(c=>c.to===u.id&&c.status==='ringing'&&Date.now()-c.createdAt<60000).map(c=>({id:c.id,from:c.from,fromName:c.fromName,mode:c.mode,createdAt:c.createdAt}));
+    const signals=db.callSignals.filter(s=>s.to===u.id&&s.createdAt>after).slice(-100);
+    return send(res,200,{calls,signals});
+  }
+  const callSignalMatch=url.pathname.match(/^\\/api\\/calls\\/([a-f0-9]+)\\/signal$/);
+  if(req.method==='POST' && callSignalMatch) {
+    const c=db.calls.find(x=>x.id===callSignalMatch[1]&&(x.from===u.id||x.to===u.id)); if(!c) return send(res,404,{error:'Звонок не найден'});
+    const b=await readBody(req); if(!['offer','answer','candidate','end'].includes(b.type)) return send(res,400,{error:'Неизвестный сигнал'});
+    const data=b.data||{}; if(JSON.stringify(data).length>18000) return send(res,413,{error:'Слишком большой сигнал'});
+    if(b.type==='end') c.status='ended';
+    else db.callSignals.push({id:id(),callId:c.id,from:u.id,to:c.from===u.id?c.to:c.from,type:b.type,data,createdAt:Date.now()});
+    if(db.callSignals.length>2000) db.callSignals=db.callSignals.slice(-1500);
+    save(); return send(res,200,{ok:true});
+  }
+
   if(req.method==='POST' && url.pathname==='/api/logout') { const t=(req.headers.authorization||'').replace(/^Bearer /,''); db.sessions=db.sessions.filter(x=>x.token!==t); save(); return send(res,200,{ok:true}); }
   return send(res,404,{error:'Не найдено'});
 }
