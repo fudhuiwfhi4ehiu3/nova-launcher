@@ -66,7 +66,7 @@ async function route(req,res) {
     const signals=db.callSignals.filter(s=>s.to===u.id&&s.createdAt>after).slice(-100);
     return send(res,200,{calls,signals});
   }
-  const callSignalMatch=url.pathname.match(/^\\/api\\/calls\\/([a-f0-9]+)\\/signal$/);
+  const callSignalMatch=url.pathname.match(new RegExp('^/api/calls/([a-f0-9]+)/signal$'));
   if(req.method==='POST' && callSignalMatch) {
     const c=db.calls.find(x=>x.id===callSignalMatch[1]&&(x.from===u.id||x.to===u.id)); if(!c) return send(res,404,{error:'Звонок не найден'});
     const b=await readBody(req); if(!['offer','answer','candidate','end'].includes(b.type)) return send(res,400,{error:'Неизвестный сигнал'});
