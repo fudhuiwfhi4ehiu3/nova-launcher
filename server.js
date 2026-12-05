@@ -71,7 +71,7 @@ async function route(req,res) {
     const c=db.calls.find(x=>x.id===callSignalMatch[1]&&(x.from===u.id||x.to===u.id)); if(!c) return send(res,404,{error:'Звонок не найден'});
     const b=await readBody(req); if(!['offer','answer','candidate','end'].includes(b.type)) return send(res,400,{error:'Неизвестный сигнал'});
     const data=b.data||{}; if(JSON.stringify(data).length>18000) return send(res,413,{error:'Слишком большой сигнал'});
-    if(b.type==='end') c.status='ended';
+    if(b.type==='end') { c.status='ended'; db.callSignals.push({id:id(),callId:c.id,from:u.id,to:c.from===u.id?c.to:c.from,type:'end',data:{},createdAt:Date.now()}); }
     else db.callSignals.push({id:id(),callId:c.id,from:u.id,to:c.from===u.id?c.to:c.from,type:b.type,data,createdAt:Date.now()});
     if(db.callSignals.length>2000) db.callSignals=db.callSignals.slice(-1500);
     save(); return send(res,200,{ok:true});
