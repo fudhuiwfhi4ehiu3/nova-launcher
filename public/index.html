@@ -23,6 +23,50 @@ html,body{height:100%;min-height:100%;overscroll-behavior:none}
 .call-overlay.audio #remoteVideo,.call-overlay.audio #localVideo{display:none}
 @media(min-width:761px){.layout{grid-template-columns:72px 250px minmax(0,1fr)}.main{min-height:0}.content{min-height:0}}
 @media(max-width:760px){body{overflow:hidden}.layout{height:100dvh;grid-template-columns:58px minmax(0,1fr)}.main{min-height:0}.content{min-height:0}.call-overlay{padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}.call-stage{width:100%;height:55dvh;border-radius:15px}.call-title{font-size:19px}.call-controls button{padding:12px 16px}.call-actions button{padding:7px 8px}}
+</style><style>
+/* NEXUS Discord-inspired visual pass */
+:root{--bg:#313338;--panel:#2b2d31;--panel2:#383a40;--line:#25262b;--text:#f2f3f5;--muted:#949ba4;--accent:#5865f2;--accent2:#7983f5}
+body{background:var(--bg);color:var(--text)}
+.auth{background:radial-gradient(ellipse at 50% 0,#343b78 0,transparent 56%),#1e1f22}
+.auth-card{background:#2b2d31;border:1px solid #3f4148;border-radius:10px;box-shadow:0 18px 60px #0007}
+.logo,.brand{background:linear-gradient(145deg,#7983f5,#4752c4);border-radius:15px}
+.primary{background:#5865f2;border-radius:8px}.primary:hover{background:#4752c4}
+.link{color:#00a8fc}
+.layout{background:#313338}
+.rail{background:#1e1f22;border-right:0}
+.side{background:#2b2d31;border-right:0}
+.side-head{border-bottom:1px solid #232428}
+.side-scroll{padding-top:14px}
+.item{border-radius:6px;color:#b5bac1}
+.item:hover,.item.active{background:#404249;color:#fff}
+.server-dot{background:#313338;color:#dbdee1;border-radius:50%;transition:border-radius .16s,background .16s}
+.server-dot:hover,.server-dot.active{background:#5865f2;border-radius:15px;color:#fff}
+.round{background:#313338;color:#23a559;border-radius:50%}
+.round:hover{background:#23a559;color:#fff;border-radius:15px}
+.main{background:#313338}
+.top{height:58px;border-bottom:1px solid #292b2f;background:#313338}
+.top span{color:#b5bac1}
+.content{padding:24px clamp(16px,3vw,34px)}
+.composer{border-top:0;padding:0 24px 24px;background:#313338}
+.composer input{background:#383a40;border:0;border-radius:8px;padding:14px}
+.composer .primary{min-width:46px}
+.userbar{background:#232428;border-top:0}
+.avatar{background:#5865f2;color:white}
+.logout,.secondary{background:#383a40;border-radius:8px}
+.logout:hover,.secondary:hover{background:#454850}
+.message{padding:3px 0}
+.message:hover{background:#2e3035}
+.message p{color:#dbdee1}
+.section{color:#949ba4}
+.tiny{color:#b5bac1}
+.modal-card{background:#313338;border:1px solid #454850;border-radius:12px}
+.modal input,.field input{background:#1e1f22;border:1px solid #1e1f22;border-radius:8px}
+.call-overlay{background:radial-gradient(ellipse at top,#343b78,#1e1f22 72%)}
+.call-stage{border-color:#454850}
+.call-controls button{border-radius:8px}
+.call-controls .accept{background:#248046}
+.call-controls .hangup{background:#da373c}
+@media(max-width:760px){.side{background:#2b2d31}.top{height:56px}.composer{padding:10px 12px max(12px,env(safe-area-inset-bottom))}.content{padding:14px}.userbar{padding:10px}}
 </style></head><body>
 <section class="auth" id="auth"><div class="auth-card"><div class="logo">N</div><h1 id="authTitle">Добро пожаловать в NEXUS</h1><div class="sub" id="authSub">Общайся, создавай серверы и находи друзей.</div><form id="authForm"><div class="field"><label>Имя пользователя</label><input id="username" minlength="3" maxlength="20" required autocomplete="username" placeholder="Например, Alex"></div><div class="field"><label>Пароль (от 8 символов)</label><input id="password" type="password" minlength="8" required autocomplete="current-password" placeholder="••••••••"></div><div class="error" id="authError"></div><button class="primary wide" id="authSubmit">Войти</button></form><button class="link wide" id="switchAuth">Нет аккаунта? Зарегистрироваться</button></div></section>
 <div class="layout hidden" id="app"><aside class="rail"><div class="brand">N</div><div id="serverRail"></div><button class="round" id="newServer" title="Создать сервер">+</button></aside><aside class="side" id="sidebar"><div class="side-head" id="serverName">NEXUS</div><div class="side-scroll"><div class="section">КАНАЛЫ <button class="tiny" id="newChannel">+</button></div><div id="channels"></div><div class="section">ДРУЗЬЯ <button class="tiny" id="addFriend">+</button></div><div id="friends"></div><p class="muted" style="font-size:12px;padding:8px">Добавляй друзей по точному имени пользователя.</p></div><div class="userbar"><div class="avatar" id="myAvatar">N</div><div class="usertext"><b id="myName">Пользователь</b><small>В сети</small></div><button class="logout" id="logout">↪</button></div></aside><main class="main"><header class="top"><button class="mobile-menu" id="menu">☰</button><span>#</span><div id="channelTitle">общий</div></header><div class="content" id="messages"><div class="welcome"><h2>Добро пожаловать в NEXUS</h2><p class="muted">Выбери канал слева и начни общение.</p></div></div><form class="composer" id="sendForm"><input id="messageInput" maxlength="1500" placeholder="Написать сообщение…" autocomplete="off"><button class="primary">➤</button></form></main></div>
